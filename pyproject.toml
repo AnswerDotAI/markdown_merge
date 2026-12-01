@@ -18,26 +18,31 @@ dependencies = ['fastcore', 'markdown']
 Repository = "https://github.com/AnswerDotAI/markdown_merge"
 Documentation = "https://AnswerDotAI.github.io/markdown_merge"
 
-[project.entry-points.nbdev]
-markdown_merge = "markdown_merge._modidx:d"
 
+[project.entry-points.fastship]
+markdown_merge = "markdown_merge._modidx:d"
 [tool.setuptools.dynamic]
 version = {attr = "markdown_merge.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["markdown_merge"]
 
-[tool.nbdev]
-to_meta = ["export"]
-allowed_metadata_keys = ['solveit']
-allowed_cell_metadata_keys = ['solveit_ai']
+[tool.fastship]
+to-meta = ["export"]
+allowed-metadata-keys = ['solveit']
+allowed-cell-metadata-keys = ['solveit_ai']
 branch = 'master'
-custom_sidebar = false
-
+math = "dollars"
+title = "markdown_merge"
+site-url = "https://AnswerDotAI.github.io/markdown_merge"
+description = "Send email using markdown"
+open-graph = true
+twitter-card = true
+toc = true
 [project.optional-dependencies]
 dev = [
     "jupyter>=1.1.1",
-    "nbdev>=3.0.12",
+    "fastship",
 ]
 
 [tool.chkstyle]
