@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "markdown_merge"
-dynamic = ["version"]
 description = "Send email using markdown"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +12,7 @@ authors = [{name = "Jeremy Howard", email = "github@jhoward.fastmail.fm"}]
 keywords = ['email', 'mail', 'markdown', 'template']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['fastcore', 'markdown']
+version = "0.1.9"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/markdown_merge"
@@ -21,9 +21,6 @@ Documentation = "https://AnswerDotAI.github.io/markdown_merge"
 
 [project.entry-points.fastship]
 markdown_merge = "markdown_merge._modidx:d"
-[tool.setuptools.dynamic]
-version = {attr = "markdown_merge.__version__"}
-
 [tool.setuptools.packages.find]
 include = ["markdown_merge"]
 
