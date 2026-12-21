@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.9
+
+### Bug Fixes
+
+- Resume mail delivery after interrupted pauses ([#13](https://github.com/AnswerDotAI/markdown_merge/pull/13)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.8
 
 ### New Features
@@ -33,4 +40,3 @@
 ## 0.1.4
 
 - init version
-
