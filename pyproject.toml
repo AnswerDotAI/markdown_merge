@@ -12,7 +12,7 @@ authors = [{name = "Jeremy Howard", email = "github@jhoward.fastmail.fm"}]
 keywords = ['email', 'mail', 'markdown', 'template']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['fastcore', 'markdown']
-version = "0.1.9"
+version = "0.1.10"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/markdown_merge"
