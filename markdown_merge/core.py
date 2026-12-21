@@ -8,19 +8,16 @@ Docs: https://AnswerDotAI.github.io/markdown_merge/core.md"""
 __all__ = ['get_addr', 'attach_file', 'create_multipart_msg', 'md2email', 'smtp_connection', 'MarkdownMerge']
 
 # %% #880e637d
-import os,mimetypes,smtplib
+import os, mimetypes, smtplib, itertools
 
 from fastcore.utils import *
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from email.mime.base import MIMEBase
+from email.message import EmailMessage
 from email.policy import EmailPolicy
-from email import encoders
-
-from contextlib import contextmanager
-from markdown import markdown
 from email.headerregistry import Address
-from email.header import Header
+from contextlib import nullcontext
+from markdown import markdown
 from time import sleep
 
 # %% #1ff35358
@@ -31,22 +28,21 @@ def get_addr(email, name=None):
 # %% #b20e8c4c
 def attach_file(msg, f):
     "Attach file `f` to message `msg`"
+    f = Path(f)
     mtype,_ = mimetypes.guess_type(f)
     main,sub = (mtype or 'application/octet-stream').split('/', 1)
-    part = MIMEBase(main, sub)
-    with open(f, 'rb') as fp: part.set_payload(fp.read())
-    encoders.encode_base64(part)
-    part['Content-Disposition'] = f'attachment; filename={Path(f).name}'
+    part = EmailMessage()
+    part.set_content(f.read_bytes(), maintype=main, subtype=sub, filename=f.name)
     msg.attach(part)
 
 # %% #230184ae
 def create_multipart_msg(subj, from_addr, to_addrs, md=None, html=None, attach=None, hdrs=None):
     "Create a multipart email with markdown text and HTML"
     mtype = 'mixed' if attach else 'alternative'
-    msg = MIMEMultipart(mtype, policy=EmailPolicy())    
+    msg = MIMEMultipart(mtype, policy=EmailPolicy())
     msg['Subject'],msg['From'] = subj,str(from_addr)
     for k,v in (hdrs or {}).items(): msg[k]=v
-    msg['To'] = ', '.join([str(a) for a in listify(to_addrs)])
+    msg['To'] = ', '.join(map(str, listify(to_addrs)))
     if md: msg.attach(MIMEText(md, 'plain'))
     if html: msg.attach(MIMEText(html, 'html'))
     for f in listify(attach): attach_file(msg, f)
@@ -55,8 +51,7 @@ def create_multipart_msg(subj, from_addr, to_addrs, md=None, html=None, attach=N
 # %% #340894da
 def md2email(subj, from_addr, to_addrs, md, attach=None, hdrs=None):
     "Create a multipart email from markdown"
-    html = markdown(md)
-    return create_multipart_msg(subj, from_addr, to_addrs, md=md, html=html, attach=attach, hdrs=hdrs)
+    return create_multipart_msg(subj, from_addr, to_addrs, md, markdown(md), attach, hdrs)
 
 # %% #73e30a79
 def smtp_connection(host, port, user=None, password=None, use_ssl=True, use_tls=False):
@@ -70,26 +65,24 @@ def smtp_connection(host, port, user=None, password=None, use_ssl=True, use_tls=
 class MarkdownMerge:
     "Send templated email merge messages formatted with Markdown"
     def __init__(self, addrs, from_addr, subj, msg, smtp_cfg=None, inserts=None, test=False, hdrs=None, env_from=None, attach=None):
-        self.addrs,self.from_addr,self.subj,self.msg,self.i = addrs,from_addr,subj,msg,0
-        self.inserts = [{}]*len(addrs) if inserts is None else inserts
-        self.smtp_cfg,self.test,self.hdrs,self.env_from,self.attach = smtp_cfg,test,hdrs,env_from,attach
+        if inserts is None: inserts = [{}]*len(addrs)
+        store_attr()
+        self.reset()
+
+    def _send_one(self, i, conn, pause):
+        addr = self.addrs[i]
+        msg = self.msg.format(**self.inserts[i])
+        eml = md2email(self.subj, self.from_addr, addr, msg, self.attach, self.hdrs)
+        if conn is None: print(f"To: {addr}\n{'-'*40}\n{msg}\n{'='*40}\n")
+        else: conn.send_message(eml, from_addr=self.env_from)
+        self.i = i+1
+        if self.i%100==0: print(self.i)
+        if conn is not None: sleep(pause)
 
     def send_msgs(self, pause=0.2):
-        "Send all unsent messages to `addrs` with `pause` secs between each send"
-        conn = smtp_connection(**self.smtp_cfg)
-        while self.i < len(self.addrs):
-            addr,insert = self.addrs[self.i],self.inserts[self.i]
-            msg = self.msg.format(**insert)
-            eml = md2email(self.subj, self.from_addr, addr, md=msg, hdrs=self.hdrs, attach=self.attach)
-            if self.test: print(f"To: {addr}\n{'-'*40}\n{msg}\n{'='*40}\n")
-            else:
-                conn.send_message(eml, from_addr=self.env_from)
-                sleep(pause)
-            self.i += 1
-            if self.i%100==0:
-                print(self.i)
-                conn.quit()
-                conn = smtp_connection(**self.smtp_cfg)
-        conn.quit()
+        "Send remaining messages with a pause in seconds between sends, or preview them offline in test mode."
+        for _,batch in itertools.groupby(range(self.i, len(self.addrs)), lambda i: i//100):
+            with nullcontext() if self.test else smtp_connection(**self.smtp_cfg) as conn:
+                for i in batch: self._send_one(i, conn, pause)
 
     def reset(self): self.i=0

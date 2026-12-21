@@ -28,7 +28,6 @@ include = ["markdown_merge"]
 to-meta = ["export"]
 allowed-metadata-keys = ['solveit']
 allowed-cell-metadata-keys = ['solveit_ai']
-branch = 'master'
 math = "dollars"
 title = "markdown_merge"
 site-url = "https://AnswerDotAI.github.io/markdown_merge"
