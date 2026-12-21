@@ -43,12 +43,12 @@ Here is your special message: *{special}*"""
 ml = MarkdownMerge(to_addrs, from_addr, 'A message', msg, smtp_cfg=smtp_cfg, inserts=inserts, test=True)
 ```
 
-The `test=True` parameter prints the messages instead of sending them.
+With `test=True`, `send_msgs` prints the personalized messages without connecting to the server. You can omit `smtp_cfg` for this preview.
 
 Pass `attach` to include file attachments with your email. It can be a single file path or a list of paths:
 
 ```python
-ml = MarkdownMerge(to_addrs, from_addr, 'Subject', msg, smtp_cfg=smtp_cfg, attach='report.pdf')
+with_report = MarkdownMerge(to_addrs, from_addr, 'Subject', msg, smtp_cfg=smtp_cfg, inserts=inserts, attach='report.pdf')
 ```
 
 ### Send your messages
