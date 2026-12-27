@@ -11,10 +11,7 @@ __all__ = ['get_addr', 'attach_file', 'create_multipart_msg', 'md2email', 'smtp_
 import os, mimetypes, smtplib, itertools
 
 from fastcore.utils import *
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from email.message import EmailMessage
-from email.policy import EmailPolicy
 from email.headerregistry import Address
 from contextlib import nullcontext
 from markdown import markdown
@@ -27,24 +24,22 @@ def get_addr(email, name=None):
 
 # %% #b20e8c4c
 def attach_file(msg, f):
-    "Attach file `f` to message `msg`"
+    "Attach file `f` to the EmailMessage `msg`"
     f = Path(f)
     mtype,_ = mimetypes.guess_type(f)
     main,sub = (mtype or 'application/octet-stream').split('/', 1)
-    part = EmailMessage()
-    part.set_content(f.read_bytes(), maintype=main, subtype=sub, filename=f.name)
-    msg.attach(part)
+    msg.add_attachment(f.read_bytes(), maintype=main, subtype=sub, filename=f.name)
 
 # %% #230184ae
 def create_multipart_msg(subj, from_addr, to_addrs, md=None, html=None, attach=None, hdrs=None):
-    "Create a multipart email with markdown text and HTML"
-    mtype = 'mixed' if attach else 'alternative'
-    msg = MIMEMultipart(mtype, policy=EmailPolicy())
+    "Build an EmailMessage with plain text and HTML as alternatives, followed by any attachments"
+    msg = EmailMessage()
+    msg.make_alternative()
     msg['Subject'],msg['From'] = subj,str(from_addr)
     for k,v in (hdrs or {}).items(): msg[k]=v
     msg['To'] = ', '.join(map(str, listify(to_addrs)))
-    if md: msg.attach(MIMEText(md, 'plain'))
-    if html: msg.attach(MIMEText(html, 'html'))
+    if md: msg.add_alternative(md, subtype='plain')
+    if html: msg.add_alternative(html, subtype='html')
     for f in listify(attach): attach_file(msg, f)
     return msg
 
