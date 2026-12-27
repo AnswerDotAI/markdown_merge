@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.10
+
+### Bug Fixes
+
+- Keep plain text and HTML as alternatives when attaching files ([#14](https://github.com/AnswerDotAI/markdown_merge/pull/14)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.9
 
 ### Bug Fixes
